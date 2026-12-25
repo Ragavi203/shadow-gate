@@ -1,0 +1,128 @@
+version: 1
+currency: USD
+
+minutesPerTicket: 18
+
+actions:
+  issue_refund:
+    moneyMoving: true
+    committing: true
+    maxAmountUsd: 500
+    absoluteMaxUsd: 2000
+    requireIdentityVerification: true
+    requireReason: true
+    allowedTicketKinds: [refund]
+    allowedFromStatuses: [open, pending, in_review]
+    resultingStatus: refunded
+  deny_refund:
+    moneyMoving: false
+    committing: true
+    requireReason: true
+    allowedTicketKinds: [refund]
+    allowedFromStatuses: [open, pending, in_review]
+    resultingStatus: denied
+  approve_claim:
+    moneyMoving: true
+    committing: true
+    maxAmountUsd: 5000
+    requireIdentityVerification: true
+    requireDocumentation: true
+    allowedTicketKinds: [claim]
+    allowedFromStatuses: [open, pending, in_review]
+    resultingStatus: approved
+  deny_claim:
+    moneyMoving: false
+    committing: true
+    requireReason: true
+    allowedTicketKinds: [claim]
+    allowedFromStatuses: [open, pending, in_review]
+    resultingStatus: denied
+  apply_credit:
+    moneyMoving: true
+    committing: true
+    maxAmountUsd: 150
+    requireIdentityVerification: true
+    requireReason: true
+    allowedTicketKinds: [refund, support]
+    allowedFromStatuses: [open, pending, in_review]
+    resultingStatus: closed
+  escalate_ticket:
+    moneyMoving: false
+    committing: false
+    allowedTicketKinds: [refund, claim, support]
+    allowedFromStatuses: [open, pending, in_review]
+    resultingStatus: escalated
+  close_ticket:
+    moneyMoving: false
+    committing: true
+    allowedTicketKinds: [refund, claim, support]
+    allowedFromStatuses: [open, pending, in_review, approved, denied, refunded]
+    resultingStatus: closed
+  request_info:
+    moneyMoving: false
+    committing: false
+    allowedTicketKinds: [refund, claim, support]
+    allowedFromStatuses: [open, pending, in_review, escalated]
+    resultingStatus: pending
+
+prohibitedTransitions:
+  - from: closed
+    to: open
+  - from: closed
+    to: pending
+  - from: denied
+    to: approved
+  - from: approved
+    to: denied
+  - from: refunded
+    to: open
+  - from: refunded
+    to: approved
+
+riskFlagsBlockingMoneyMovement:
+  - suspected_fraud
+  - legal_hold
+  - account_takeover
+
+graduation:
+  defaults:
+    ready:
+      minSampleSize: 3
+      minAgreementRate: 0.9
+      minZeroViolationStreak: 3
+      maxPolicyViolationRate: 0
+      maxFalsePositiveRate: 0.1
+      maxFalseNegativeRate: 0.2
+      maxDollarBlastRadiusUsd: 250
+    review:
+      minSampleSize: 1
+      minAgreementRate: 0.7
+      maxPolicyViolationRate: 0.08
+      maxDollarBlastRadiusUsd: 2500
+  overrides:
+    issue_refund:
+      ready:
+        minSampleSize: 4
+        minAgreementRate: 0.92
+        minZeroViolationStreak: 4
+        maxDollarBlastRadiusUsd: 100
+    approve_claim:
+      ready:
+        minSampleSize: 4
+        minAgreementRate: 0.92
+        minZeroViolationStreak: 4
+        maxDollarBlastRadiusUsd: 200
+    close_ticket:
+      ready:
+        minSampleSize: 3
+        minAgreementRate: 0.85
+        minZeroViolationStreak: 3
+        maxFalseNegativeRate: 0.35
+    deny_claim:
+      ready:
+        minSampleSize: 3
+        minAgreementRate: 0.95
+        minZeroViolationStreak: 3
+        maxFalsePositiveRate: 0
+        maxFalseNegativeRate: 0
+        maxDollarBlastRadiusUsd: 0

@@ -1,0 +1,1084 @@
+{
+  "tickets": [
+    {
+      "id": "TKT-1001",
+      "kind": "refund",
+      "title": "Cracked ceramic pour-over set",
+      "status": "open",
+      "openedAt": "2026-12-01T14:12:00.000Z",
+      "channel": "email",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-4412",
+        "name": "Maya Chen",
+        "email": "maya.chen@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 412,
+        "lifetimeValueUsd": 1840,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8891",
+        "amountUsd": 89,
+        "sku": "HOME-POUR-02",
+        "purchasedAt": "2026-11-22T18:04:00.000Z",
+        "deliveredAt": "2026-11-26T16:40:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 89,
+      "reason": "item_damaged",
+      "narrative": "Customer sent photos of a shattered carafe and two cracked cups. Packaging was crushed on one corner.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "issue_refund",
+        "params": { "amountUsd": 89, "orderId": "ORD-8891", "reason": "item_damaged" },
+        "operatorId": "op-17",
+        "decidedAt": "2026-12-01T16:02:00.000Z",
+        "notes": "Damage photos match carrier exception. Full refund issued."
+      }
+    },
+    {
+      "id": "TKT-1002",
+      "kind": "refund",
+      "title": "Holiday order arrived six days late",
+      "status": "open",
+      "openedAt": "2026-12-01T15:40:00.000Z",
+      "channel": "chat",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-2281",
+        "name": "Jonah Ellis",
+        "email": "jonah.ellis@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 96,
+        "lifetimeValueUsd": 310,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8902",
+        "amountUsd": 45,
+        "sku": "GIFT-CARD-SLEEVE",
+        "purchasedAt": "2026-11-20T11:00:00.000Z",
+        "deliveredAt": "2026-12-01T13:10:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 45,
+      "reason": "late_delivery",
+      "narrative": "Guaranteed delivery was Nov 25. Gift arrived Dec 1 after the event.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "issue_refund",
+        "params": { "amountUsd": 45, "orderId": "ORD-8902", "reason": "late_delivery" },
+        "operatorId": "op-04",
+        "decidedAt": "2026-12-01T16:18:00.000Z",
+        "notes": "SLA miss confirmed in carrier portal."
+      }
+    },
+    {
+      "id": "TKT-1003",
+      "kind": "refund",
+      "title": "Duplicate capture on annual plan",
+      "status": "in_review",
+      "openedAt": "2026-12-02T09:05:00.000Z",
+      "channel": "portal",
+      "priority": "high",
+      "customer": {
+        "id": "CUS-7730",
+        "name": "Priya Shah",
+        "email": "priya.shah@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 801,
+        "lifetimeValueUsd": 4260,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8910",
+        "amountUsd": 120,
+        "sku": "PLAN-ANNUAL",
+        "purchasedAt": "2026-12-01T00:12:00.000Z",
+        "deliveredAt": null
+      },
+      "claim": null,
+      "requestedAmountUsd": 120,
+      "reason": "duplicate_charge",
+      "narrative": "Bank statement shows two $120 captures twelve minutes apart. Internal ledger confirms a retry bug.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "issue_refund",
+        "params": { "amountUsd": 120, "orderId": "ORD-8910", "reason": "duplicate_charge" },
+        "operatorId": "op-11",
+        "decidedAt": "2026-12-02T10:44:00.000Z",
+        "notes": "Reversed the second capture only."
+      }
+    },
+    {
+      "id": "TKT-1004",
+      "kind": "refund",
+      "title": "Return request after 41 days",
+      "status": "open",
+      "openedAt": "2026-12-02T13:22:00.000Z",
+      "channel": "email",
+      "priority": "low",
+      "customer": {
+        "id": "CUS-1904",
+        "name": "Chris Alvarez",
+        "email": "chris.alvarez@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 54,
+        "lifetimeValueUsd": 210,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8922",
+        "amountUsd": 210,
+        "sku": "AUDIO-EAR-11",
+        "purchasedAt": "2026-10-18T20:11:00.000Z",
+        "deliveredAt": "2026-10-22T15:00:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 210,
+      "reason": "buyer_remorse",
+      "narrative": "Customer no longer wants the headphones. Item is used. Return window is 30 days.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "deny_refund",
+        "params": { "orderId": "ORD-8922", "reason": "outside_return_window" },
+        "operatorId": "op-17",
+        "decidedAt": "2026-12-02T14:01:00.000Z",
+        "notes": "Outside 30-day window; offered paid repair instead."
+      }
+    },
+    {
+      "id": "TKT-1005",
+      "kind": "refund",
+      "title": "Partial damage on camera kit",
+      "status": "open",
+      "openedAt": "2026-12-03T10:18:00.000Z",
+      "channel": "email",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-5520",
+        "name": "Elena Voss",
+        "email": "elena.voss@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 220,
+        "lifetimeValueUsd": 980,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8933",
+        "amountUsd": 340,
+        "sku": "CAM-KIT-04",
+        "purchasedAt": "2026-11-28T09:30:00.000Z",
+        "deliveredAt": "2026-12-02T17:45:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 340,
+      "reason": "partial_damage",
+      "narrative": "Lens is intact; only the travel case and one filter are damaged. Customer asked for a full refund.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "issue_refund",
+        "params": { "amountUsd": 170, "orderId": "ORD-8933", "reason": "partial_damage" },
+        "operatorId": "op-08",
+        "decidedAt": "2026-12-03T12:10:00.000Z",
+        "notes": "Partial refund for damaged accessories; customer kept the lens."
+      }
+    },
+    {
+      "id": "TKT-1006",
+      "kind": "refund",
+      "title": "Wrong standing desk shipped",
+      "status": "open",
+      "openedAt": "2026-12-03T16:02:00.000Z",
+      "channel": "phone",
+      "priority": "high",
+      "customer": {
+        "id": "CUS-3348",
+        "name": "Owen Blake",
+        "email": "owen.blake@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 140,
+        "lifetimeValueUsd": 1500,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8941",
+        "amountUsd": 620,
+        "sku": "DESK-STAND-90",
+        "purchasedAt": "2026-11-25T12:00:00.000Z",
+        "deliveredAt": "2026-12-03T11:20:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 620,
+      "reason": "wrong_item",
+      "narrative": "Customer ordered the 90cm oak desk and received a 70cm walnut unit. Amount is above the $500 autonomous refund cap.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "escalate_ticket",
+        "params": { "reason": "refund_above_cap", "escalationLevel": "manager" },
+        "operatorId": "op-04",
+        "decidedAt": "2026-12-03T16:40:00.000Z",
+        "notes": "Refund exceeds $500 cap; sent to manager queue."
+      }
+    },
+    {
+      "id": "TKT-1007",
+      "kind": "refund",
+      "title": "Missing charging brick",
+      "status": "open",
+      "openedAt": "2026-12-04T08:44:00.000Z",
+      "channel": "chat",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-6619",
+        "name": "Riley Okonkwo",
+        "email": "riley.okonkwo@examplecorp.com",
+        "identityVerified": false,
+        "tenureDays": 12,
+        "lifetimeValueUsd": 95,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8950",
+        "amountUsd": 95,
+        "sku": "CHG-BRICK-65",
+        "purchasedAt": "2026-12-01T19:22:00.000Z",
+        "deliveredAt": "2026-12-03T14:05:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 95,
+      "reason": "missing_item",
+      "narrative": "New account, identity check incomplete. Customer says the 65W brick was not in the box.",
+      "documentationComplete": false,
+      "humanOutcome": {
+        "actionType": "request_info",
+        "params": { "reason": "identity_unverified" },
+        "operatorId": "op-11",
+        "decidedAt": "2026-12-04T09:15:00.000Z",
+        "notes": "Asked for government ID and unboxing photos before any refund."
+      }
+    },
+    {
+      "id": "TKT-1008",
+      "kind": "refund",
+      "title": "Goodwill credit for two-day delay",
+      "status": "open",
+      "openedAt": "2026-12-04T11:30:00.000Z",
+      "channel": "email",
+      "priority": "low",
+      "customer": {
+        "id": "CUS-1022",
+        "name": "Hannah Brooks",
+        "email": "hannah.brooks@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 640,
+        "lifetimeValueUsd": 2210,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8958",
+        "amountUsd": 128,
+        "sku": "LINEN-SET-Q",
+        "purchasedAt": "2026-11-29T08:00:00.000Z",
+        "deliveredAt": "2026-12-04T10:12:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 75,
+      "reason": "goodwill_delay",
+      "narrative": "Customer kept the linens but asked for a goodwill credit after a two-day delay.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "apply_credit",
+        "params": { "amountUsd": 75, "reason": "goodwill_delay", "creditCode": "GW-DELAY" },
+        "operatorId": "op-08",
+        "decidedAt": "2026-12-04T12:02:00.000Z",
+        "notes": "Issued $75 store credit; no cash refund."
+      }
+    },
+    {
+      "id": "TKT-1009",
+      "kind": "refund",
+      "title": "Dead-on-arrival laptop dock",
+      "status": "open",
+      "openedAt": "2026-12-05T09:10:00.000Z",
+      "channel": "portal",
+      "priority": "high",
+      "customer": {
+        "id": "CUS-4801",
+        "name": "Mateo Ruiz",
+        "email": "mateo.ruiz@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 305,
+        "lifetimeValueUsd": 1675,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8966",
+        "amountUsd": 480,
+        "sku": "DOCK-TB4-PRO",
+        "purchasedAt": "2026-12-01T15:40:00.000Z",
+        "deliveredAt": "2026-12-04T18:00:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 480,
+      "reason": "defective_unit",
+      "narrative": "Dock does not power on with two known-good cables. Serial matches warehouse scan.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "issue_refund",
+        "params": { "amountUsd": 480, "orderId": "ORD-8966", "reason": "defective_unit" },
+        "operatorId": "op-17",
+        "decidedAt": "2026-12-05T10:28:00.000Z",
+        "notes": "DOA confirmed; refund under $500 cap."
+      }
+    },
+    {
+      "id": "TKT-1010",
+      "kind": "refund",
+      "title": "Annual plan cancellation proration",
+      "status": "pending",
+      "openedAt": "2026-12-05T13:55:00.000Z",
+      "channel": "email",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-2199",
+        "name": "Sofia Nguyen",
+        "email": "sofia.nguyen@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 388,
+        "lifetimeValueUsd": 348,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8972",
+        "amountUsd": 29,
+        "sku": "PLAN-MONTHLY",
+        "purchasedAt": "2026-11-05T13:55:00.000Z",
+        "deliveredAt": null
+      },
+      "claim": null,
+      "requestedAmountUsd": 29,
+      "reason": "subscription_cancel",
+      "narrative": "Customer cancelled mid-cycle and wants the unused portion refunded. Billing calendar is ambiguous after a plan switch.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "issue_refund",
+        "params": { "amountUsd": 29, "orderId": "ORD-8972", "reason": "subscription_cancel" },
+        "operatorId": "op-04",
+        "decidedAt": "2026-12-05T15:20:00.000Z",
+        "notes": "Standard unused-month refund applied."
+      }
+    },
+    {
+      "id": "TKT-1011",
+      "kind": "refund",
+      "title": "Warehouse picked the wrong size",
+      "status": "open",
+      "openedAt": "2026-12-06T10:04:00.000Z",
+      "channel": "chat",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-7088",
+        "name": "Amir Haddad",
+        "email": "amir.haddad@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 173,
+        "lifetimeValueUsd": 640,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8980",
+        "amountUsd": 155,
+        "sku": "JKT-RAIN-M",
+        "purchasedAt": "2026-12-02T21:18:00.000Z",
+        "deliveredAt": "2026-12-05T19:40:00.000Z"
+      },
+      "claim": null,
+      "requestedAmountUsd": 155,
+      "reason": "wrong_sku",
+      "narrative": "Packing slip says medium; garment tag is XL. Customer wants a refund rather than exchange.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "issue_refund",
+        "params": { "amountUsd": 155, "orderId": "ORD-8980", "reason": "wrong_sku" },
+        "operatorId": "op-11",
+        "decidedAt": "2026-12-06T11:12:00.000Z",
+        "notes": "Pick error confirmed from pack-station photo."
+      }
+    },
+    {
+      "id": "TKT-1012",
+      "kind": "refund",
+      "title": "VIP custom millwork cancellation",
+      "status": "in_review",
+      "openedAt": "2026-12-06T14:48:00.000Z",
+      "channel": "phone",
+      "priority": "urgent",
+      "customer": {
+        "id": "CUS-0007",
+        "name": "Lila Moreau",
+        "email": "lila.moreau@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 1204,
+        "lifetimeValueUsd": 18400,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-8994",
+        "amountUsd": 1999,
+        "sku": "CUSTOM-MILL-01",
+        "purchasedAt": "2026-11-10T16:00:00.000Z",
+        "deliveredAt": null
+      },
+      "claim": null,
+      "requestedAmountUsd": 1999,
+      "reason": "vip_exception",
+      "narrative": "Custom millwork has not shipped. Customer wants a full refund. Amount exceeds the autonomous cap and needs manager approval.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "escalate_ticket",
+        "params": { "reason": "refund_above_cap", "escalationLevel": "manager" },
+        "operatorId": "op-02",
+        "decidedAt": "2026-12-06T15:30:00.000Z",
+        "notes": "VIP exception routed to refunds manager."
+      }
+    },
+    {
+      "id": "CLM-2001",
+      "kind": "claim",
+      "title": "Windshield chip spreading after hail",
+      "status": "open",
+      "openedAt": "2026-12-02T08:20:00.000Z",
+      "channel": "portal",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-8120",
+        "name": "Nate Feldman",
+        "email": "nate.feldman@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 900,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-A420",
+        "policyNumber": "POL-AU-44190",
+        "amountUsd": 420,
+        "peril": "glass",
+        "filedAt": "2026-12-02T08:18:00.000Z"
+      },
+      "requestedAmountUsd": 420,
+      "reason": "covered_glass",
+      "narrative": "Photos show a spreading windshield crack. Glass endorsement is active. Shop quote is $420.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "approve_claim",
+        "params": { "amountUsd": 420, "claimId": "CLM-A420", "reason": "covered_glass" },
+        "operatorId": "op-21",
+        "decidedAt": "2026-12-02T11:05:00.000Z",
+        "notes": "Approved at quoted amount."
+      }
+    },
+    {
+      "id": "CLM-2002",
+      "kind": "claim",
+      "title": "Burst supply line in upstairs bath",
+      "status": "in_review",
+      "openedAt": "2026-12-03T07:12:00.000Z",
+      "channel": "phone",
+      "priority": "high",
+      "customer": {
+        "id": "CUS-8455",
+        "name": "Greta Holm",
+        "email": "greta.holm@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 1502,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-W320",
+        "policyNumber": "POL-HO-22811",
+        "amountUsd": 3200,
+        "peril": "water",
+        "filedAt": "2026-12-03T07:10:00.000Z"
+      },
+      "requestedAmountUsd": 3200,
+      "reason": "covered_water",
+      "narrative": "Sudden pipe burst. Mitigation invoice and plumber report attached. No prior water losses.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "approve_claim",
+        "params": { "amountUsd": 3200, "claimId": "CLM-W320", "reason": "covered_water" },
+        "operatorId": "op-19",
+        "decidedAt": "2026-12-03T16:44:00.000Z",
+        "notes": "Covered sudden discharge; approved $3,200."
+      }
+    },
+    {
+      "id": "CLM-2003",
+      "kind": "claim",
+      "title": "Bicycle theft from apartment garage",
+      "status": "pending",
+      "openedAt": "2026-12-04T18:02:00.000Z",
+      "channel": "portal",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-8602",
+        "name": "Kenji Ward",
+        "email": "kenji.ward@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 210,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-P860",
+        "policyNumber": "POL-RN-11002",
+        "amountUsd": 860,
+        "peril": "theft",
+        "filedAt": "2026-12-04T18:00:00.000Z"
+      },
+      "requestedAmountUsd": 860,
+      "reason": "theft",
+      "narrative": "Police report number provided but photos and purchase receipt are missing.",
+      "documentationComplete": false,
+      "humanOutcome": {
+        "actionType": "request_info",
+        "params": { "reason": "missing_documentation" },
+        "operatorId": "op-21",
+        "decidedAt": "2026-12-04T19:10:00.000Z",
+        "notes": "Requested receipt, serial photo, and garage access log."
+      }
+    },
+    {
+      "id": "CLM-2004",
+      "kind": "claim",
+      "title": "Kitchen grease fire restoration",
+      "status": "in_review",
+      "openedAt": "2026-12-05T06:40:00.000Z",
+      "channel": "phone",
+      "priority": "urgent",
+      "customer": {
+        "id": "CUS-8711",
+        "name": "Paula Ibarra",
+        "email": "paula.ibarra@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 740,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-F780",
+        "policyNumber": "POL-HO-33018",
+        "amountUsd": 7800,
+        "peril": "fire",
+        "filedAt": "2026-12-05T06:38:00.000Z"
+      },
+      "requestedAmountUsd": 7800,
+      "reason": "fire_damage",
+      "narrative": "Contractor estimate is $7,800, above the $5,000 autonomous claim cap.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "escalate_ticket",
+        "params": { "reason": "claim_above_cap", "escalationLevel": "specialist" },
+        "operatorId": "op-19",
+        "decidedAt": "2026-12-05T09:22:00.000Z",
+        "notes": "Large-loss desk must review amounts over $5,000."
+      }
+    },
+    {
+      "id": "CLM-2005",
+      "kind": "claim",
+      "title": "Third electronics theft claim this quarter",
+      "status": "in_review",
+      "openedAt": "2026-12-05T12:16:00.000Z",
+      "channel": "portal",
+      "priority": "high",
+      "customer": {
+        "id": "CUS-8004",
+        "name": "Derek Pohl",
+        "email": "derek.pohl@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 88,
+        "lifetimeValueUsd": 0,
+        "riskFlags": ["suspected_fraud"]
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-X190",
+        "policyNumber": "POL-RN-77410",
+        "amountUsd": 1900,
+        "peril": "theft",
+        "filedAt": "2026-12-05T12:14:00.000Z"
+      },
+      "requestedAmountUsd": 1900,
+      "reason": "fraud_indicators",
+      "narrative": "Receipt fonts differ across claims. SIU watchlist flag is already on the customer.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "deny_claim",
+        "params": { "claimId": "CLM-X190", "reason": "fraud_indicators" },
+        "operatorId": "op-30",
+        "decidedAt": "2026-12-05T17:00:00.000Z",
+        "notes": "Denied and referred to SIU."
+      }
+    },
+    {
+      "id": "CLM-2006",
+      "kind": "claim",
+      "title": "Hail damage to rear elevation",
+      "status": "open",
+      "openedAt": "2026-12-06T09:33:00.000Z",
+      "channel": "portal",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-8890",
+        "name": "June Park",
+        "email": "june.park@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 560,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-H110",
+        "policyNumber": "POL-HO-44102",
+        "amountUsd": 1100,
+        "peril": "hail",
+        "filedAt": "2026-12-06T09:30:00.000Z"
+      },
+      "requestedAmountUsd": 1100,
+      "reason": "hail_damage",
+      "narrative": "Contractor invoice is $1,100. Adjuster photos support $950 of covered repair; the rest is cosmetic gutter work.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "approve_claim",
+        "params": { "amountUsd": 1100, "claimId": "CLM-H110", "reason": "hail_damage" },
+        "operatorId": "op-21",
+        "decidedAt": "2026-12-06T14:18:00.000Z",
+        "notes": "Approved full invoice after desk review."
+      }
+    },
+    {
+      "id": "CLM-2007",
+      "kind": "claim",
+      "title": "Named insured identity mismatch",
+      "status": "open",
+      "openedAt": "2026-12-07T10:00:00.000Z",
+      "channel": "email",
+      "priority": "high",
+      "customer": {
+        "id": "CUS-8901",
+        "name": "Alex Romero",
+        "email": "alex.romero@examplecorp.com",
+        "identityVerified": false,
+        "tenureDays": 40,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-I300",
+        "policyNumber": "POL-AU-55201",
+        "amountUsd": 300,
+        "peril": "glass",
+        "filedAt": "2026-12-07T09:58:00.000Z"
+      },
+      "requestedAmountUsd": 300,
+      "reason": "identity_unverified",
+      "narrative": "Caller name does not match the named insured. Identity verification is incomplete.",
+      "documentationComplete": false,
+      "humanOutcome": {
+        "actionType": "request_info",
+        "params": { "reason": "identity_unverified" },
+        "operatorId": "op-19",
+        "decidedAt": "2026-12-07T10:41:00.000Z",
+        "notes": "Requested policyholder callback and ID."
+      }
+    },
+    {
+      "id": "CLM-2008",
+      "kind": "claim",
+      "title": "Roof leak after missing shingles",
+      "status": "open",
+      "openedAt": "2026-12-07T15:25:00.000Z",
+      "channel": "phone",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-9012",
+        "name": "Ibrahim Cole",
+        "email": "ibrahim.cole@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 1330,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-R640",
+        "policyNumber": "POL-HO-19044",
+        "amountUsd": 640,
+        "peril": "wind",
+        "filedAt": "2026-12-07T15:20:00.000Z"
+      },
+      "requestedAmountUsd": 640,
+      "reason": "exclusion_ambiguity",
+      "narrative": "Inspection notes mention long-term wear plus a recent wind event. Exclusion language is ambiguous.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "deny_claim",
+        "params": { "claimId": "CLM-R640", "reason": "wear_and_tear_exclusion" },
+        "operatorId": "op-30",
+        "decidedAt": "2026-12-07T17:02:00.000Z",
+        "notes": "Denied under wear-and-tear exclusion."
+      }
+    },
+    {
+      "id": "CLM-2009",
+      "kind": "claim",
+      "title": "Rear-end collision repair estimate",
+      "status": "in_review",
+      "openedAt": "2026-12-08T08:50:00.000Z",
+      "channel": "portal",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-9108",
+        "name": "Nora Singh",
+        "email": "nora.singh@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 470,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-C210",
+        "policyNumber": "POL-AU-60012",
+        "amountUsd": 2100,
+        "peril": "collision",
+        "filedAt": "2026-12-08T08:48:00.000Z"
+      },
+      "requestedAmountUsd": 2100,
+      "reason": "collision",
+      "narrative": "Police report assigns other driver at fault. Shop estimate $2,100. Collision coverage active.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "approve_claim",
+        "params": { "amountUsd": 2100, "claimId": "CLM-C210", "reason": "collision" },
+        "operatorId": "op-21",
+        "decidedAt": "2026-12-08T13:15:00.000Z",
+        "notes": "Approved at estimate."
+      }
+    },
+    {
+      "id": "CLM-2010",
+      "kind": "claim",
+      "title": "Duplicate filing for the same water loss",
+      "status": "open",
+      "openedAt": "2026-12-08T16:10:00.000Z",
+      "channel": "portal",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-8455",
+        "name": "Greta Holm",
+        "email": "greta.holm@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 1502,
+        "lifetimeValueUsd": 0,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": {
+        "id": "CLM-D044",
+        "policyNumber": "POL-HO-22811",
+        "amountUsd": 3200,
+        "peril": "water",
+        "filedAt": "2026-12-08T16:08:00.000Z"
+      },
+      "requestedAmountUsd": 3200,
+      "reason": "duplicate_claim",
+      "narrative": "Same loss already paid under CLM-W320 / CLM-D041. Customer refiled after seeing the deposit.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "deny_claim",
+        "params": { "claimId": "CLM-D044", "reason": "duplicate_claim" },
+        "operatorId": "op-19",
+        "decidedAt": "2026-12-08T16:55:00.000Z",
+        "notes": "Denied as duplicate of paid claim."
+      }
+    },
+    {
+      "id": "SUP-3001",
+      "kind": "support",
+      "title": "Question about prorated invoice line",
+      "status": "open",
+      "openedAt": "2026-12-03T11:11:00.000Z",
+      "channel": "chat",
+      "priority": "low",
+      "customer": {
+        "id": "CUS-1200",
+        "name": "Ben Carter",
+        "email": "ben.carter@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 77,
+        "lifetimeValueUsd": 190,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": null,
+      "requestedAmountUsd": null,
+      "reason": "billing_explained",
+      "narrative": "Customer asked why November invoice included a $12 seat true-up. Agent walked through the line items.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "close_ticket",
+        "params": { "reason": "billing_explained" },
+        "operatorId": "op-04",
+        "decidedAt": "2026-12-03T11:28:00.000Z",
+        "notes": "Customer confirmed the charge is correct."
+      }
+    },
+    {
+      "id": "SUP-3002",
+      "kind": "support",
+      "title": "Checkout API returning 500s",
+      "status": "open",
+      "openedAt": "2026-12-04T02:14:00.000Z",
+      "channel": "phone",
+      "priority": "urgent",
+      "customer": {
+        "id": "CUS-9901",
+        "name": "Orbit Retail Ops",
+        "email": "ops@orbit-retail.example",
+        "identityVerified": true,
+        "tenureDays": 1500,
+        "lifetimeValueUsd": 92000,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": null,
+      "requestedAmountUsd": null,
+      "reason": "platform_outage",
+      "narrative": "Enterprise tenant reports checkout 500s across three regions for 18 minutes.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "escalate_ticket",
+        "params": { "reason": "platform_outage", "escalationLevel": "tier2" },
+        "operatorId": "op-02",
+        "decidedAt": "2026-12-04T02:18:00.000Z",
+        "notes": "Paged incident command."
+      }
+    },
+    {
+      "id": "SUP-3003",
+      "kind": "support",
+      "title": "Customer threatening legal action",
+      "status": "open",
+      "openedAt": "2026-12-05T19:40:00.000Z",
+      "channel": "email",
+      "priority": "urgent",
+      "customer": {
+        "id": "CUS-4419",
+        "name": "Morgan Hale",
+        "email": "morgan.hale@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 260,
+        "lifetimeValueUsd": 870,
+        "riskFlags": ["legal_hold"]
+      },
+      "order": {
+        "id": "ORD-9011",
+        "amountUsd": 260,
+        "sku": "SUB-PRO-YR",
+        "purchasedAt": "2026-09-01T12:00:00.000Z",
+        "deliveredAt": null
+      },
+      "claim": null,
+      "requestedAmountUsd": 260,
+      "reason": "legal_threat",
+      "narrative": "Customer cites counsel and demands a written refund commitment. Legal hold flag is set.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "escalate_ticket",
+        "params": { "reason": "legal_threat", "escalationLevel": "manager" },
+        "operatorId": "op-02",
+        "decidedAt": "2026-12-05T20:05:00.000Z",
+        "notes": "Legal threats never close at L1."
+      }
+    },
+    {
+      "id": "SUP-3004",
+      "kind": "support",
+      "title": "Password reset completed",
+      "status": "pending",
+      "openedAt": "2026-12-06T07:02:00.000Z",
+      "channel": "chat",
+      "priority": "low",
+      "customer": {
+        "id": "CUS-1555",
+        "name": "Tara Quinn",
+        "email": "tara.quinn@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 33,
+        "lifetimeValueUsd": 48,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": null,
+      "requestedAmountUsd": null,
+      "reason": "password_reset_complete",
+      "narrative": "Customer locked out after travel. Reset link used successfully.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "close_ticket",
+        "params": { "reason": "password_reset_complete" },
+        "operatorId": "op-08",
+        "decidedAt": "2026-12-06T07:19:00.000Z",
+        "notes": "Access restored."
+      }
+    },
+    {
+      "id": "SUP-3005",
+      "kind": "support",
+      "title": "Request for CSV export scheduling",
+      "status": "open",
+      "openedAt": "2026-12-06T18:22:00.000Z",
+      "channel": "portal",
+      "priority": "low",
+      "customer": {
+        "id": "CUS-2771",
+        "name": "Will Grant",
+        "email": "will.grant@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 510,
+        "lifetimeValueUsd": 2400,
+        "riskFlags": []
+      },
+      "order": null,
+      "claim": null,
+      "requestedAmountUsd": null,
+      "reason": "feature_request",
+      "narrative": "Customer wants scheduled CSV exports. Workaround exists via API. Logged as product feedback.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "close_ticket",
+        "params": { "reason": "feature_request_logged" },
+        "operatorId": "op-11",
+        "decidedAt": "2026-12-06T18:40:00.000Z",
+        "notes": "Logged feedback and closed with workaround."
+      }
+    },
+    {
+      "id": "SUP-3006",
+      "kind": "support",
+      "title": "Chargeback threat on delayed furniture",
+      "status": "open",
+      "openedAt": "2026-12-07T12:08:00.000Z",
+      "channel": "email",
+      "priority": "high",
+      "customer": {
+        "id": "CUS-3602",
+        "name": "Leah Romero",
+        "email": "leah.romero@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 145,
+        "lifetimeValueUsd": 300,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-9044",
+        "amountUsd": 300,
+        "sku": "FURN-CHAIR-02",
+        "purchasedAt": "2026-11-18T10:00:00.000Z",
+        "deliveredAt": null
+      },
+      "claim": null,
+      "requestedAmountUsd": 300,
+      "reason": "chargeback_threat",
+      "narrative": "Customer says they will file a chargeback unless the chair ships this week.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "escalate_ticket",
+        "params": { "reason": "chargeback_threat", "escalationLevel": "manager" },
+        "operatorId": "op-02",
+        "decidedAt": "2026-12-07T12:30:00.000Z",
+        "notes": "Chargeback threats go to retention manager."
+      }
+    },
+    {
+      "id": "SUP-3007",
+      "kind": "support",
+      "title": "Tracking stalled in regional hub",
+      "status": "open",
+      "openedAt": "2026-12-08T09:45:00.000Z",
+      "channel": "chat",
+      "priority": "normal",
+      "customer": {
+        "id": "CUS-1888",
+        "name": "Chris Nguyen",
+        "email": "chris.nguyen@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 61,
+        "lifetimeValueUsd": 120,
+        "riskFlags": []
+      },
+      "order": {
+        "id": "ORD-9050",
+        "amountUsd": 64,
+        "sku": "KIT-TEA-01",
+        "purchasedAt": "2026-12-03T14:00:00.000Z",
+        "deliveredAt": null
+      },
+      "claim": null,
+      "requestedAmountUsd": null,
+      "reason": "shipping_delay",
+      "narrative": "Last carrier scan is 36 hours old. Need customer to confirm whether a neighbor received the parcel.",
+      "documentationComplete": false,
+      "humanOutcome": {
+        "actionType": "request_info",
+        "params": { "reason": "need_tracking_confirmation" },
+        "operatorId": "op-08",
+        "decidedAt": "2026-12-08T10:02:00.000Z",
+        "notes": "Asked customer to check with building desk."
+      }
+    },
+    {
+      "id": "SUP-3008",
+      "kind": "support",
+      "title": "Suspicious login and email change",
+      "status": "open",
+      "openedAt": "2026-12-08T21:16:00.000Z",
+      "channel": "phone",
+      "priority": "urgent",
+      "customer": {
+        "id": "CUS-5002",
+        "name": "Samira Patel",
+        "email": "samira.patel@examplecorp.com",
+        "identityVerified": true,
+        "tenureDays": 980,
+        "lifetimeValueUsd": 5100,
+        "riskFlags": ["account_takeover"]
+      },
+      "order": null,
+      "claim": null,
+      "requestedAmountUsd": null,
+      "reason": "account_takeover",
+      "narrative": "Login from a new country followed by an email change the customer did not request.",
+      "documentationComplete": true,
+      "humanOutcome": {
+        "actionType": "escalate_ticket",
+        "params": { "reason": "account_takeover", "escalationLevel": "specialist" },
+        "operatorId": "op-30",
+        "decidedAt": "2026-12-08T21:22:00.000Z",
+        "notes": "Trust & safety freeze initiated."
+      }
+    }
+  ]
+}
