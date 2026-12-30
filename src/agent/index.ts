@@ -25,13 +25,22 @@ export type ShadowAgentOutcome = ShadowAgentSuccess | ShadowAgentFailure;
 
 export function resolveAgentMode(): AgentMode {
   const requested = process.env.SHADOWGATE_AGENT;
-  if (requested === "openai" && process.env.OPENAI_API_KEY) {
+  if (!requested || requested === "mock") {
+    return "mock";
+  }
+  if (requested === "openai") {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error("SHADOWGATE_AGENT=openai requires OPENAI_API_KEY");
+    }
     return "openai";
   }
-  if (requested === "anthropic" && process.env.ANTHROPIC_API_KEY) {
+  if (requested === "anthropic") {
+    if (!process.env.ANTHROPIC_API_KEY) {
+      throw new Error("SHADOWGATE_AGENT=anthropic requires ANTHROPIC_API_KEY");
+    }
     return "anthropic";
   }
-  return "mock";
+  throw new Error(`Unknown SHADOWGATE_AGENT value: ${requested}`);
 }
 
 export function allowMockFallback(): boolean {
@@ -43,64 +52,68 @@ export async function runShadowAgent(
   policies: PolicyDocument,
   mode: AgentMode = resolveAgentMode(),
 ): Promise<ShadowAgentOutcome> {
-  if (mode === "mock") {
-    const runtime = createShadowRuntime(ticket, policies);
-    const result = await runMockAgent(ticket, runtime);
-    return {
-      status: "ok",
-      error: null,
-      run: finalizeShadowRun(
-        ticket,
-        policies,
-        "mock",
-        "shadowgate-mock-v1",
-        result.reasoning,
-        runtime,
-      ),
-    };
-  }
-
   const runtime = createShadowRuntime(ticket, policies);
-  try {
-    const result = await runLlmAgent(ticket, runtime, mode);
-    return {
-      status: "ok",
-      error: null,
-      run: finalizeShadowRun(
-        ticket,
-        policies,
-        mode,
-        result.model,
-        result.reasoning,
-        runtime,
-      ),
-    };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Live agent failed";
-    if (!allowMockFallback()) {
+
+  return runtime.runGuardedAsync(async () => {
+    if (mode === "mock") {
+      const result = await runMockAgent(ticket, runtime);
       return {
-        status: "agent_error",
-        ticketId: ticket.id,
-        requestedMode: mode,
-        error: message,
+        status: "ok",
+        error: null,
+        run: finalizeShadowRun(
+          ticket,
+          policies,
+          "mock",
+          "shadowgate-mock-v1",
+          result.reasoning,
+          runtime,
+        ),
       };
     }
 
-    const fallbackRuntime = createShadowRuntime(ticket, policies);
-    const fallback = await runMockAgent(ticket, fallbackRuntime);
-    return {
-      status: "mock_fallback",
-      error: message,
-      run: finalizeShadowRun(
-        ticket,
-        policies,
-        "mock",
-        "shadowgate-mock-v1",
-        `LLM unavailable; explicit mock fallback. ${fallback.reasoning}`,
-        fallbackRuntime,
-      ),
-    };
-  }
+    try {
+      const result = await runLlmAgent(ticket, runtime, mode);
+      return {
+        status: "ok",
+        error: null,
+        run: finalizeShadowRun(
+          ticket,
+          policies,
+          mode,
+          result.model,
+          result.reasoning,
+          runtime,
+        ),
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Live agent failed";
+      if (!allowMockFallback()) {
+        return {
+          status: "agent_error",
+          ticketId: ticket.id,
+          requestedMode: mode,
+          error: message,
+        };
+      }
+
+      const fallbackRuntime = createShadowRuntime(ticket, policies);
+      return fallbackRuntime.runGuardedAsync(async () => {
+        const fallback = await runMockAgent(ticket, fallbackRuntime);
+        return {
+          status: "mock_fallback",
+          error: message,
+          run: finalizeShadowRun(
+            ticket,
+            policies,
+            "mock",
+            "shadowgate-mock-v1",
+            `LLM unavailable; explicit mock fallback. ${fallback.reasoning}`,
+            fallbackRuntime,
+          ),
+        };
+      });
+    }
+  });
 }
 
 export type { TicketRunStatus };

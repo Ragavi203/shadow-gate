@@ -5,10 +5,17 @@ import { fetchWithRetry } from "@/agent/http";
 import { runLlmAgent } from "@/agent/llm-agent";
 import { createShadowRuntime } from "@/core/shadow-interceptor";
 import { loadSampleTickets } from "@/data/load-tickets";
-import { clearEvaluationCache } from "@/pipeline/run-cache";
+import {
+  cacheEvaluation,
+  clearEvaluationCache,
+  getCachedEvaluation,
+  getCachedRunCount,
+  RUN_CACHE_LIMITS,
+} from "@/pipeline/run-cache";
 import {
   getEvaluationInvocations,
   resetEvaluationInvocations,
+  runEvaluation,
 } from "@/pipeline/evaluate";
 import { baseTicket, policies } from "./helpers";
 
@@ -157,6 +164,20 @@ describe("API routes", () => {
       .filter((diff) => diff.classification !== "exact_match")
       .map((diff) => diff.ticketId);
     expect(exportedIds).toEqual(displayedOverrides);
+    expect(jsonl).not.toContain("@examplecorp.com");
+    expect(jsonl).toContain("[redacted]");
+  });
+
+  it("evicts cached runs after the size limit", async () => {
+    const report = await runEvaluation(loadSampleTickets().slice(0, 1));
+    for (let index = 0; index < RUN_CACHE_LIMITS.maxRuns + 2; index += 1) {
+      cacheEvaluation({ ...report, runId: `run-${index}` });
+    }
+    expect(getCachedRunCount()).toBe(RUN_CACHE_LIMITS.maxRuns);
+    expect(getCachedEvaluation("run-0")).toBeNull();
+    expect(getCachedEvaluation(`run-${RUN_CACHE_LIMITS.maxRuns + 1}`)?.runId).toBe(
+      `run-${RUN_CACHE_LIMITS.maxRuns + 1}`,
+    );
   });
 });
 

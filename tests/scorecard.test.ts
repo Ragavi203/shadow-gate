@@ -133,7 +133,78 @@ describe("live agent failures", () => {
     expect(report.diffs.every((diff) => diff.classification === "agent_error")).toBe(
       true,
     );
-    expect(report.scorecards).toHaveLength(0);
+    expect(report.scorecards.length).toBeGreaterThan(0);
+    expect(
+      report.scorecards.every((card) => card.graduation !== "READY_FOR_AUTONOMY"),
+    ).toBe(true);
+    expect(report.scorecards.some((card) => card.errorCount > 0)).toBe(true);
     expect(report.agentMode).not.toBe("mock");
+  });
+
+  it("fails loudly when a live agent is requested without an API key", async () => {
+    vi.stubEnv("SHADOWGATE_AGENT", "openai");
+    vi.stubEnv("OPENAI_API_KEY", "");
+    await expect(runEvaluation(loadSampleTickets().slice(0, 1))).rejects.toThrow(
+      /OPENAI_API_KEY/,
+    );
+  });
+
+  it("does not graduate an action when some of its live calls errored", () => {
+    const tickets = [1, 2, 3, 4].map((index) =>
+      baseTicket({
+        id: `CLM-ERR-${index}`,
+        kind: "claim",
+        order: null,
+        claim: {
+          id: `CLM-${index}`,
+          policyNumber: "POL-1",
+          amountUsd: 200,
+          peril: "glass",
+          filedAt: "2026-12-01T00:00:00.000Z",
+        },
+        humanOutcome: {
+          actionType: "deny_claim",
+          params: { claimId: `CLM-${index}`, reason: "exclusion" },
+          operatorId: "op-test",
+          decidedAt: `2026-12-0${index}T01:00:00.000Z`,
+          notes: "deny",
+        },
+      }),
+    );
+    const diffs = tickets.map((ticket, index) => {
+      if (index === 3) {
+        return {
+          ticketId: ticket.id,
+          classification: "agent_error" as const,
+          human: ticket.humanOutcome,
+          agent: {
+            actionType: "deny_claim" as const,
+            params: {},
+            rationale: "timeout",
+          },
+          policy: {
+            allowed: false,
+            resultingStatus: ticket.status,
+            violations: [
+              { ruleId: "agent_error", severity: "block" as const, message: "timeout" },
+            ],
+          },
+          parameterDiffs: [],
+          notes: ["Agent error: timeout"],
+          dollarDeltaUsd: 0,
+        };
+      }
+      const agent = {
+        actionType: "deny_claim" as const,
+        params: { claimId: ticket.claim?.id, reason: "exclusion" },
+        rationale: "exclusion applies",
+      };
+      const policy = evaluateWrite(ticket, agent, policies());
+      return classifyDiff(ticket, ticket.humanOutcome, agent, policy, policies());
+    });
+    const cards = buildScorecards(tickets, diffs, policies());
+    const deny = cards.find((card) => card.actionType === "deny_claim");
+    expect(deny?.errorCount).toBe(1);
+    expect(deny?.graduation).not.toBe("READY_FOR_AUTONOMY");
   });
 });

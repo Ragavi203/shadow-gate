@@ -194,9 +194,11 @@ describe("shadow interceptor", () => {
     );
     const ticket = baseTicket();
     const runtime = createShadowRuntime(ticket, policies());
-    expect(() => invokeWriteHandler("issue_refund")).toThrow(
-      /only run through the shadow interceptor/,
-    );
+    runtime.runGuarded(() => {
+      expect(() => invokeWriteHandler("issue_refund")).toThrow(
+        /only run through the shadow interceptor/,
+      );
+    });
     runtime.write(
       "issue_refund",
       { amountUsd: 80, orderId: "ORD-TEST", reason: "item_damaged" },
@@ -205,6 +207,49 @@ describe("shadow interceptor", () => {
     expect(() =>
       finalizeShadowRun(ticket, policies(), "mock", "test", "within policy", runtime),
     ).toThrow(/bypassed dry-run/);
+  });
+
+  it("keeps bypass records isolated across concurrent runtimes", async () => {
+    const left = createShadowRuntime(baseTicket({ id: "TKT-LEFT" }), policies());
+    const right = createShadowRuntime(baseTicket({ id: "TKT-RIGHT" }), policies());
+
+    await Promise.all([
+      left.runGuardedAsync(async () => {
+        expect(() => invokeWriteHandler("issue_refund")).toThrow();
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        left.write(
+          "issue_refund",
+          { amountUsd: 80, orderId: "ORD-TEST", reason: "item_damaged" },
+          "left",
+        );
+        expect(() =>
+          finalizeShadowRun(
+            left.ticket,
+            policies(),
+            "mock",
+            "test",
+            "left",
+            left,
+          ),
+        ).toThrow(/bypassed dry-run/);
+      }),
+      right.runGuardedAsync(async () => {
+        right.write(
+          "issue_refund",
+          { amountUsd: 80, orderId: "ORD-TEST", reason: "item_damaged" },
+          "right",
+        );
+        const run = finalizeShadowRun(
+          right.ticket,
+          policies(),
+          "mock",
+          "test",
+          "right",
+          right,
+        );
+        expect(run.executedWrites).toHaveLength(0);
+      }),
+    ]);
   });
 });
 

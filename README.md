@@ -20,7 +20,7 @@ Cautious customers will not let an agent issue refunds, approve claims, or close
    - `parameter_mismatch` — same action, different amount/ID/reason
    - `action_mismatch` — different action type
    - `policy_violation` — the proposed write failed a hard rule
-   - `agent_error` — a live agent failed or returned an invalid decision; the ticket is excluded from scorecards
+   - `agent_error` — a live agent failed or returned an invalid decision; the ticket stays in the queue, counts as a miss for the human action, and blocks autonomy for that action
 6. **Graduate per action type.** Scorecards include actions the human took even when the agent never proposed them, and count those as misses. Status is `BLOCKED`, `HUMAN_REVIEW_REQUIRED`, or `READY_FOR_AUTONOMY`.
 7. **Export and regress overrides.** Non-exact outcomes can be exported as golden JSONL. `npm run regress` reloads those cases and scores the current agent against the stored human outcomes.
 
@@ -88,11 +88,13 @@ ANTHROPIC_API_KEY=...
 ANTHROPIC_MODEL=claude-sonnet-4-5
 ```
 
-If a live call fails or returns an invalid decision, ShadowGate records that ticket as `agent_error` and excludes it from autonomy scorecards. Set `ALLOW_MOCK_FALLBACK=true` only when you explicitly want the mock agent to fill those gaps. The dashboard header reports per-run counts such as `28 live, 2 errors, 0 mock`, and a run is never labeled live if any ticket used the mock.
+If `SHADOWGATE_AGENT` is `openai` or `anthropic` and the matching API key is missing, evaluation fails with a clear error instead of silently switching to the mock agent. If a live call fails or returns an invalid decision, ShadowGate records that ticket as `agent_error`. Those tickets stay visible in the queue, count as misses for the human action type, and block `READY_FOR_AUTONOMY` for that action. Set `ALLOW_MOCK_FALLBACK=true` only when you explicitly want the mock agent to fill those gaps. The dashboard header reports per-run counts such as `28 live, 2 errors, 0 mock`, and a run is never labeled live if any ticket used the mock.
 
 Live requests time out after 30 seconds and retry 429/5xx responses with backoff. Tickets are evaluated four at a time, with output order preserved.
 
-When `SHADOWGATE_API_TOKEN` is set, `/api/evaluation` and `/api/export` require `x-shadowgate-token` or `Authorization: Bearer <token>`. Deployed live-LLM runs are refused if that token is missing.
+When `SHADOWGATE_API_TOKEN` is set, `/api/evaluation` and `/api/export` require `x-shadowgate-token` or `Authorization: Bearer <token>`. The dashboard asks for that token and keeps it for the browser session. Deployed live-LLM runs are refused if that token is missing. Public demos can stay in mock mode with the token unset.
+
+Cached evaluation runs expire after 30 minutes and the process keeps at most 8 runs in memory. Exporting after a restart returns 404 until the dashboard starts a new run.
 
 ## Seed queue
 
@@ -135,7 +137,7 @@ Mock-mode sample run over the 30 seed tickets: 73% agreement, 5 policy violation
 - Tool trace marks prefilled reads vs intercepted writes
 - **Export Overrides to Eval Suite** downloads the golden JSONL for the run currently on screen
 
-The evaluation API returns only the ticket fields the dashboard needs. Full customer records stay on the server.
+The evaluation API returns only the ticket fields the dashboard needs. Golden JSONL exports redact customer name, email, and lifetime value.
 
 ## Policy and thresholds
 
@@ -156,7 +158,7 @@ Current limitations:
 - Evaluation replays a seeded ticket file; it does not subscribe to a production workflow bus
 - The agent receives prefilled context and returns one JSON decision
 - The mock agent is scripted, so sample scorecards measure the harness more than a frontier model
-- Golden export is a download plus optional local scripts; the dashboard does not persist runs across process restarts
+- Golden export is a download plus optional local scripts; cached runs expire and do not survive process restarts
 - API token protection is a simple shared-secret guard, not a full auth system
 
 Roadmap:

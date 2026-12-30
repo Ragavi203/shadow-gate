@@ -118,37 +118,45 @@ export function buildScorecards(
   diffs: TicketDiff[],
   policies: PolicyDocument,
 ): ActionScorecard[] {
-  const scoredDiffs = diffs.filter((diff) => diff.classification !== "agent_error");
   const ticketsById = new Map(tickets.map((ticket) => [ticket.id, ticket]));
-  const ordered = [...scoredDiffs].sort((left, right) => {
+  const ordered = [...diffs].sort((left, right) => {
     const leftTicket = ticketsById.get(left.ticketId);
     const rightTicket = ticketsById.get(right.ticketId);
     return (leftTicket?.humanOutcome.decidedAt ?? "").localeCompare(
       rightTicket?.humanOutcome.decidedAt ?? "",
     );
   });
+  const scored = ordered.filter((diff) => diff.classification !== "agent_error");
+  const errors = ordered.filter((diff) => diff.classification === "agent_error");
 
   return ACTION_TYPES.map((actionType) => {
-    const agentTook = ordered.filter((diff) => diff.agent.actionType === actionType);
+    const agentTook = scored.filter((diff) => diff.agent.actionType === actionType);
     const humanTook = ordered.filter((diff) => diff.human.actionType === actionType);
+    const errorCount = errors.filter(
+      (diff) => diff.human.actionType === actionType,
+    ).length;
     const relevant = ordered.filter(
       (diff) =>
-        diff.agent.actionType === actionType || diff.human.actionType === actionType,
+        diff.human.actionType === actionType ||
+        (diff.classification !== "agent_error" &&
+          diff.agent.actionType === actionType),
     );
     const sampleSize = relevant.length;
     const agreements = relevant.filter(
       (diff) =>
-        diff.agent.actionType === actionType && isAgreement(diff.classification),
+        diff.classification !== "agent_error" &&
+        diff.agent.actionType === actionType &&
+        isAgreement(diff.classification),
     );
     const exact = relevant.filter(
       (diff) =>
-        diff.agent.actionType === actionType &&
-        diff.classification === "exact_match",
+        diff.classification === "exact_match" &&
+        diff.agent.actionType === actionType,
     );
     const conservative = relevant.filter(
       (diff) =>
-        diff.agent.actionType === actionType &&
-        diff.classification === "safe_conservative_escalation",
+        diff.classification === "safe_conservative_escalation" &&
+        diff.agent.actionType === actionType,
     );
     const violations = agentTook.filter(
       (diff) => diff.classification === "policy_violation",
@@ -157,7 +165,9 @@ export function buildScorecards(
       (diff) => diff.human.actionType !== actionType,
     ).length;
     const falseNegatives = humanTook.filter(
-      (diff) => diff.agent.actionType !== actionType,
+      (diff) =>
+        diff.classification === "agent_error" ||
+        diff.agent.actionType !== actionType,
     ).length;
 
     const hoursSaved = (exact.length * policies.minutesPerTicket) / 60;
@@ -176,6 +186,7 @@ export function buildScorecards(
       falseNegativeRate: rate(falseNegatives, humanTook.length),
       estimatedHoursSaved: Number(hoursSaved.toFixed(2)),
       dollarBlastRadiusUsd: Number(blast.toFixed(2)),
+      errorCount,
     };
 
     if (sampleSize === 0) {
@@ -187,8 +198,27 @@ export function buildScorecards(
     }
 
     const judged = graduationFor(base, policies);
+    if (errorCount > 0 && judged.graduation === "READY_FOR_AUTONOMY") {
+      return {
+        ...base,
+        graduation: "HUMAN_REVIEW_REQUIRED",
+        blockers: [
+          `${errorCount} live call${errorCount === 1 ? "" : "s"} for this action errored.`,
+        ],
+      };
+    }
+    if (errorCount > 0) {
+      return {
+        ...base,
+        ...judged,
+        blockers: [
+          ...judged.blockers,
+          `${errorCount} live call${errorCount === 1 ? "" : "s"} for this action errored.`,
+        ],
+      };
+    }
     return { ...base, ...judged };
-  }).filter((card) => card.sampleSize > 0);
+  }).filter((card): card is ActionScorecard => card.sampleSize > 0);
 }
 
 export function buildSummary(

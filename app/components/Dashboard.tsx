@@ -38,18 +38,34 @@ export function Dashboard() {
   const [classFilter, setClassFilter] = useState<DiffClassification | "all">(
     "all",
   );
+  const [apiToken, setApiToken] = useState("");
+  const [needsToken, setNeedsToken] = useState(false);
+  const [tokenDraft, setTokenDraft] = useState("");
 
-  async function load(): Promise<void> {
+  function authHeaders(token = apiToken): HeadersInit {
+    return token ? { "x-shadowgate-token": token } : {};
+  }
+
+  async function load(token = apiToken): Promise<void> {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/evaluation", { cache: "no-store" });
+      const response = await fetch("/api/evaluation", {
+        cache: "no-store",
+        headers: authHeaders(token),
+      });
       const payload = (await response.json()) as DashboardReport & {
         error?: string;
       };
+      if (response.status === 401) {
+        setNeedsToken(true);
+        setReport(null);
+        throw new Error(payload.error ?? "API token required");
+      }
       if (!response.ok) {
         throw new Error(payload.error ?? "Failed to load evaluation");
       }
+      setNeedsToken(false);
       setReport(payload);
       setSelectedId((current) => current ?? payload.diffs[0]?.ticketId ?? null);
     } catch (err) {
@@ -60,7 +76,13 @@ export function Dashboard() {
   }
 
   useEffect(() => {
-    void load();
+    const stored = sessionStorage.getItem("shadowgate-api-token") ?? "";
+    if (stored) {
+      setApiToken(stored);
+    }
+    void load(stored);
+    // Initial load uses any token already stored for this browser session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const ticketsById = useMemo(() => {
@@ -102,9 +124,16 @@ export function Dashboard() {
     try {
       const response = await fetch("/api/export", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders(),
+        },
         body: JSON.stringify({ runId: report.runId }),
       });
+      if (response.status === 401) {
+        setNeedsToken(true);
+        throw new Error("API token required");
+      }
       if (!response.ok) {
         throw new Error("Export failed");
       }
@@ -124,6 +153,35 @@ export function Dashboard() {
 
   if (loading) {
     return <div className="empty">Running shadow evaluation…</div>;
+  }
+
+  if (needsToken) {
+    return (
+      <form
+        className="token-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const next = tokenDraft.trim();
+          sessionStorage.setItem("shadowgate-api-token", next);
+          setApiToken(next);
+          void load(next);
+        }}
+      >
+        <h1>SHADOWGATE</h1>
+        <p>This deployment requires SHADOWGATE_API_TOKEN for the current session.</p>
+        <input
+          type="password"
+          value={tokenDraft}
+          onChange={(event) => setTokenDraft(event.target.value)}
+          placeholder="API token"
+          autoComplete="off"
+        />
+        <button className="btn btn-primary" type="submit">
+          Continue
+        </button>
+        {error ? <p className="error">{error}</p> : null}
+      </form>
+    );
   }
 
   if (error || !report) {

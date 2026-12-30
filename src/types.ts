@@ -186,6 +186,7 @@ export interface ActionScorecard {
   falseNegativeRate: number;
   estimatedHoursSaved: number;
   dollarBlastRadiusUsd: number;
+  errorCount: number;
   graduation: GraduationStatus;
   blockers: string[];
 }

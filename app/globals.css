@@ -411,6 +411,33 @@ button {
   color: var(--muted);
 }
 
+.token-form {
+  max-width: 420px;
+  margin: 80px auto;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+}
+
+.token-form h1 {
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.token-form p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.token-form input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  padding: 8px 10px;
+}
+
 @media (max-width: 980px) {
   .summary-row,
   .workspace,

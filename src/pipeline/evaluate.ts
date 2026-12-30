@@ -108,7 +108,6 @@ export async function runEvaluation(
   const proposals: AgentProposal[] = [];
   const diffs: TicketDiff[] = [];
   const ticketRuns: TicketRun[] = [];
-  const scoredTickets: Ticket[] = [];
   const scoredDiffs: TicketDiff[] = [];
 
   for (const { ticket, outcome } of outcomes) {
@@ -140,11 +139,10 @@ export async function runEvaluation(
       policies,
     );
     diffs.push(diff);
-    scoredTickets.push(ticket);
     scoredDiffs.push(diff);
   }
 
-  const scorecards = buildScorecards(scoredTickets, scoredDiffs, policies);
+  const scorecards = buildScorecards(tickets, diffs, policies);
   const modeSummary = buildModeSummary(ticketRuns);
   const model =
     proposals.find((item) => item.agentMode !== "mock")?.model ??

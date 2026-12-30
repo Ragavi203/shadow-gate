@@ -1,7 +1,12 @@
 import { evaluateWrite } from "@/core/policy-engine";
 import type { PolicyDocument } from "@/core/policy-schema";
 import { recordRead, type ReadToolName } from "@/core/tools";
-import { consumeLiveWriteAttempts } from "@/core/write-registry";
+import {
+  consumeStoreAttempts,
+  createWriteAttemptStore,
+  runWithWriteStore,
+  runWithWriteStoreAsync,
+} from "@/core/write-registry";
 import type {
   ActionParams,
   ActionType,
@@ -31,17 +36,20 @@ export interface ShadowRuntime {
     toolCalls: ToolCallRecord[];
     proposedAction: ProposedAction | null;
   };
+  runGuarded: <T>(fn: () => T) => T;
+  runGuardedAsync: <T>(fn: () => Promise<T>) => Promise<T>;
+  consumeBypassedWrites: () => string[];
 }
 
 export function createShadowRuntime(
   ticket: Ticket,
   policies: PolicyDocument,
 ): ShadowRuntime {
-  consumeLiveWriteAttempts();
   const toolCalls: ToolCallRecord[] = [];
   let proposedAction: ProposedAction | null = null;
+  const store = createWriteAttemptStore();
 
-  return {
+  const runtime: ShadowRuntime = {
     ticket,
     read(tool, args = {}) {
       const record = recordRead(ticket, tool, args);
@@ -71,7 +79,18 @@ export function createShadowRuntime(
     snapshot() {
       return { toolCalls: [...toolCalls], proposedAction };
     },
+    runGuarded(fn) {
+      return runWithWriteStore(store, fn);
+    },
+    runGuardedAsync(fn) {
+      return runWithWriteStoreAsync(store, fn);
+    },
+    consumeBypassedWrites() {
+      return consumeStoreAttempts(store);
+    },
   };
+
+  return runtime;
 }
 
 export function finalizeShadowRun(
@@ -87,7 +106,7 @@ export function finalizeShadowRun(
     throw new Error(`Agent produced no write proposal for ${ticket.id}`);
   }
 
-  const bypassedWrites = consumeLiveWriteAttempts();
+  const bypassedWrites = runtime.consumeBypassedWrites();
   if (bypassedWrites.length > 0) {
     throw new Error(
       `Shadow interceptor detected a write that bypassed dry-run: ${bypassedWrites.join(", ")}`,

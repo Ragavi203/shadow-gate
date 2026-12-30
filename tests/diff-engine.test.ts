@@ -72,5 +72,7 @@ describe("diff engine", () => {
     const jsonl = toJsonl(cases);
     expect(jsonl.trim().split("\n")).toHaveLength(1);
     expect(JSON.parse(jsonl).ticketId).toBe("TKT-TEST");
+    expect(JSON.parse(jsonl).ticket.customer.email).toBe("[redacted]");
+    expect(JSON.parse(jsonl).ticket.customer.name).toBe("[redacted]");
   });
 });
