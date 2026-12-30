@@ -1,5 +1,32 @@
+import { z } from "zod";
 import type { ActionType, TicketKind, TicketStatus } from "@/types";
 import { ACTION_TYPES, TICKET_KINDS, TICKET_STATUSES } from "@/types";
+
+const graduationBandPartialSchema = z.strictObject({
+  minSampleSize: z.number().optional(),
+  minAgreementRate: z.number().optional(),
+  minZeroViolationStreak: z.number().optional(),
+  maxPolicyViolationRate: z.number().optional(),
+  maxFalsePositiveRate: z.number().optional(),
+  maxFalseNegativeRate: z.number().optional(),
+  maxDollarBlastRadiusUsd: z.number().optional(),
+});
+
+const graduationOverrideSchema = z.strictObject({
+  ready: graduationBandPartialSchema.optional(),
+  review: graduationBandPartialSchema.optional(),
+});
+
+const graduationOverridesSchema = z.strictObject({
+  issue_refund: graduationOverrideSchema.optional(),
+  deny_refund: graduationOverrideSchema.optional(),
+  approve_claim: graduationOverrideSchema.optional(),
+  deny_claim: graduationOverrideSchema.optional(),
+  escalate_ticket: graduationOverrideSchema.optional(),
+  close_ticket: graduationOverrideSchema.optional(),
+  request_info: graduationOverrideSchema.optional(),
+  apply_credit: graduationOverrideSchema.optional(),
+});
 
 export interface ActionPolicy {
   moneyMoving: boolean;
@@ -216,25 +243,19 @@ export function parsePolicyDocument(raw: unknown): PolicyDocument {
     throw new Error("Policy document missing graduation.defaults");
   }
 
-  const overrides: GraduationConfig["overrides"] = {};
+  let overrides: GraduationConfig["overrides"] = {};
   if (raw.graduation.overrides !== undefined) {
-    if (!isRecord(raw.graduation.overrides)) {
-      throw new Error("graduation.overrides must be an object");
+    const parsedOverrides = graduationOverridesSchema.safeParse(
+      raw.graduation.overrides,
+    );
+    if (!parsedOverrides.success) {
+      throw new Error(
+        `Invalid graduation.overrides: ${parsedOverrides.error.issues
+          .map((issue) => `${issue.path.join(".") || "root"} ${issue.message}`)
+          .join("; ")}`,
+      );
     }
-    for (const [key, value] of Object.entries(raw.graduation.overrides)) {
-      if (!(ACTION_TYPES as readonly string[]).includes(key) || !isRecord(value)) {
-        throw new Error(`Invalid graduation override for ${key}`);
-      }
-      const actionType = key as ActionType;
-      overrides[actionType] = {
-        ready: isRecord(value.ready)
-          ? (value.ready as Partial<GraduationBand>)
-          : undefined,
-        review: isRecord(value.review)
-          ? (value.review as Partial<GraduationBand>)
-          : undefined,
-      };
-    }
+    overrides = parsedOverrides.data;
   }
 
   return {

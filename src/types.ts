@@ -32,6 +32,7 @@ export const DIFF_CLASSIFICATIONS = [
   "parameter_mismatch",
   "policy_violation",
   "action_mismatch",
+  "agent_error",
 ] as const;
 export type DiffClassification = (typeof DIFF_CLASSIFICATIONS)[number];
 
@@ -43,6 +44,7 @@ export const GRADUATION_STATUSES = [
 export type GraduationStatus = (typeof GRADUATION_STATUSES)[number];
 
 export type AgentMode = "mock" | "openai" | "anthropic";
+export type TicketRunStatus = "ok" | "agent_error" | "mock_fallback";
 
 export interface CustomerProfile {
   id: string;
@@ -190,10 +192,12 @@ export interface ActionScorecard {
 
 export interface EvaluationSummary {
   ticketCount: number;
+  scoredTicketCount: number;
   exactMatchCount: number;
   conservativeCount: number;
   mismatchCount: number;
   violationCount: number;
+  errorCount: number;
   overallAgreementRate: number;
   totalHoursSaved: number;
   totalBlastRadiusUsd: number;
@@ -202,11 +206,54 @@ export interface EvaluationSummary {
   blockedCount: number;
 }
 
+export interface ModeSummary {
+  live: number;
+  mock: number;
+  errors: number;
+  fallbacks: number;
+  label: string;
+}
+
+export interface TicketRun {
+  ticketId: string;
+  requestedMode: AgentMode;
+  agentMode: AgentMode | null;
+  status: TicketRunStatus;
+  error: string | null;
+}
+
+export interface DashboardTicket {
+  id: string;
+  kind: TicketKind;
+  title: string;
+  status: TicketStatus;
+  narrative: string;
+}
+
 export interface EvaluationReport {
+  runId: string;
   generatedAt: string;
-  agentMode: AgentMode;
+  requestedMode: AgentMode;
+  agentMode: AgentMode | "mixed";
   model: string;
+  modeSummary: ModeSummary;
   tickets: Ticket[];
+  ticketRuns: TicketRun[];
+  proposals: AgentProposal[];
+  diffs: TicketDiff[];
+  scorecards: ActionScorecard[];
+  summary: EvaluationSummary;
+}
+
+export interface DashboardReport {
+  runId: string;
+  generatedAt: string;
+  requestedMode: AgentMode;
+  agentMode: AgentMode | "mixed";
+  model: string;
+  modeSummary: ModeSummary;
+  tickets: DashboardTicket[];
+  ticketRuns: TicketRun[];
   proposals: AgentProposal[];
   diffs: TicketDiff[];
   scorecards: ActionScorecard[];

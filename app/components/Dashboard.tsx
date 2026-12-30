@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import type {
   ActionScorecard,
   ActionType,
+  DashboardReport,
+  DashboardTicket,
   DiffClassification,
-  EvaluationReport,
-  Ticket,
   TicketDiff,
 } from "@/types";
 
@@ -29,7 +29,7 @@ function paramEntries(params: Record<string, unknown>): Array<[string, string]> 
 }
 
 export function Dashboard() {
-  const [report, setReport] = useState<EvaluationReport | null>(null);
+  const [report, setReport] = useState<DashboardReport | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -44,7 +44,7 @@ export function Dashboard() {
     setError(null);
     try {
       const response = await fetch("/api/evaluation", { cache: "no-store" });
-      const payload = (await response.json()) as EvaluationReport & {
+      const payload = (await response.json()) as DashboardReport & {
         error?: string;
       };
       if (!response.ok) {
@@ -64,7 +64,7 @@ export function Dashboard() {
   }, []);
 
   const ticketsById = useMemo(() => {
-    const map = new Map<string, Ticket>();
+    const map = new Map<string, DashboardTicket>();
     for (const ticket of report?.tickets ?? []) {
       map.set(ticket.id, ticket);
     }
@@ -90,11 +90,21 @@ export function Dashboard() {
   const selectedProposal = report?.proposals.find(
     (proposal) => proposal.ticketId === selectedId,
   );
+  const selectedRun = report?.ticketRuns.find(
+    (run) => run.ticketId === selectedId,
+  );
 
   async function exportOverrides(): Promise<void> {
+    if (!report) {
+      return;
+    }
     setExporting(true);
     try {
-      const response = await fetch("/api/export", { method: "POST" });
+      const response = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ runId: report.runId }),
+      });
       if (!response.ok) {
         throw new Error("Export failed");
       }
@@ -125,9 +135,10 @@ export function Dashboard() {
       <header className="topbar">
         <div className="brand">
           <h1>SHADOWGATE</h1>
-          <p>Shadow-mode proxy · human vs agent diffs · autonomy graduation</p>
+          <p>Shadow-mode evaluation harness · human vs agent diffs · autonomy graduation</p>
         </div>
         <div className="top-actions">
+          <span className="pill">{report.modeSummary.label}</span>
           <span className="pill">
             {report.agentMode} · {report.model}
           </span>
@@ -224,6 +235,7 @@ export function Dashboard() {
                   <option value="parameter_mismatch">param mismatch</option>
                   <option value="action_mismatch">action mismatch</option>
                   <option value="policy_violation">policy violation</option>
+                  <option value="agent_error">agent error</option>
                 </select>
               </div>
             </div>
@@ -244,7 +256,9 @@ export function Dashboard() {
                     </span>
                     <span className="sub">
                       human {labelAction(diff.human.actionType)} · agent{" "}
-                      {labelAction(diff.agent.actionType)}
+                      {diff.classification === "agent_error"
+                        ? "error"
+                        : labelAction(diff.agent.actionType)}
                     </span>
                   </button>
                 );
@@ -267,6 +281,11 @@ export function Dashboard() {
                 <span className={`badge ${selectedDiff.classification}`}>
                   {selectedDiff.classification}
                 </span>
+                {selectedRun?.status === "agent_error" ? (
+                  <div className="flag block">
+                    agent_error: {selectedRun.error}
+                  </div>
+                ) : null}
                 <div className="columns">
                   <div className="col">
                     <h3>Human operator</h3>
@@ -301,9 +320,13 @@ export function Dashboard() {
                     <h3>Agent shadow proposal</h3>
                     <dl className="kv">
                       <dt>action</dt>
-                      <dd>{labelAction(selectedDiff.agent.actionType)}</dd>
+                      <dd>
+                        {selectedDiff.classification === "agent_error"
+                          ? "none"
+                          : labelAction(selectedDiff.agent.actionType)}
+                      </dd>
                       <dt>mode</dt>
-                      <dd>{selectedProposal?.agentMode}</dd>
+                      <dd>{selectedRun?.agentMode ?? selectedProposal?.agentMode ?? "error"}</dd>
                       {paramEntries(
                         selectedDiff.agent.params as Record<string, unknown>,
                       ).map(([key, value]) => (
@@ -342,7 +365,7 @@ export function Dashboard() {
                 <div className="tools">
                   {(selectedProposal?.toolCalls ?? []).map((call, index) => (
                     <div key={`${call.tool}-${index}`}>
-                      {call.kind === "write" ? "INTERCEPT" : "READ"} {call.tool}
+                      {call.kind === "write" ? "INTERCEPT" : "PREFILL"} {call.tool}
                       {call.intercepted ? " · dry-run" : ""}
                     </div>
                   ))}

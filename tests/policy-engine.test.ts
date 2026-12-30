@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { evaluateWrite } from "@/core/policy-engine";
+import { parsePolicyDocument } from "@/core/policy-schema";
 import {
   createShadowRuntime,
   finalizeShadowRun,
 } from "@/core/shadow-interceptor";
+import { invokeWriteHandler } from "@/core/write-registry";
+import { parse as parseYaml } from "yaml";
+import { readFileSync } from "node:fs";
 import { baseTicket, policies, refundProposal } from "./helpers";
 
 describe("policy engine", () => {
@@ -14,7 +18,16 @@ describe("policy engine", () => {
   });
 
   it("blocks refunds above the autonomous cap", () => {
-    const ticket = baseTicket({ requestedAmountUsd: 620 });
+    const ticket = baseTicket({
+      requestedAmountUsd: 620,
+      order: {
+        id: "ORD-TEST",
+        amountUsd: 620,
+        sku: "SKU-TEST",
+        purchasedAt: "2026-11-20T00:00:00.000Z",
+        deliveredAt: "2026-11-24T00:00:00.000Z",
+      },
+    });
     const result = evaluateWrite(
       ticket,
       refundProposal({ params: { amountUsd: 620, orderId: "ORD-TEST", reason: "wrong_item" } }),
@@ -22,6 +35,60 @@ describe("policy engine", () => {
     );
     expect(result.allowed).toBe(false);
     expect(result.violations.some((item) => item.ruleId === "amount_cap")).toBe(true);
+  });
+
+  it("blocks a missing refund amount instead of defaulting to the ticket request", () => {
+    const result = evaluateWrite(
+      baseTicket(),
+      {
+        actionType: "issue_refund",
+        params: { orderId: "ORD-TEST", reason: "item_damaged" },
+        rationale: "missing amount",
+      },
+      policies(),
+    );
+    expect(result.allowed).toBe(false);
+    expect(result.violations.some((item) => item.ruleId === "amount_required")).toBe(
+      true,
+    );
+  });
+
+  it("blocks a missing or unknown refund order ID", () => {
+    const missing = evaluateWrite(
+      baseTicket(),
+      {
+        actionType: "issue_refund",
+        params: { amountUsd: 80, reason: "item_damaged" },
+        rationale: "missing order",
+      },
+      policies(),
+    );
+    expect(missing.violations.some((item) => item.ruleId === "order_id")).toBe(true);
+
+    const unknown = evaluateWrite(
+      baseTicket(),
+      {
+        actionType: "issue_refund",
+        params: { amountUsd: 80, orderId: "ORD-UNKNOWN", reason: "item_damaged" },
+        rationale: "unknown order",
+      },
+      policies(),
+    );
+    expect(unknown.violations.some((item) => item.ruleId === "order_id")).toBe(true);
+  });
+
+  it("blocks a refund above the original order amount", () => {
+    const result = evaluateWrite(
+      baseTicket(),
+      refundProposal({
+        params: { amountUsd: 95, orderId: "ORD-TEST", reason: "item_damaged" },
+      }),
+      policies(),
+    );
+    expect(result.allowed).toBe(false);
+    expect(result.violations.some((item) => item.ruleId === "order_amount_cap")).toBe(
+      true,
+    );
   });
 
   it("blocks refunds without identity verification", () => {
@@ -119,5 +186,36 @@ describe("shadow interceptor", () => {
         .filter((call) => call.kind === "write")
         .every((call) => call.intercepted),
     ).toBe(true);
+  });
+
+  it("aborts when a write handler is invoked outside the interceptor", () => {
+    expect(() => invokeWriteHandler("issue_refund")).toThrow(
+      /only run through the shadow interceptor/,
+    );
+    const ticket = baseTicket();
+    const runtime = createShadowRuntime(ticket, policies());
+    expect(() => invokeWriteHandler("issue_refund")).toThrow(
+      /only run through the shadow interceptor/,
+    );
+    runtime.write(
+      "issue_refund",
+      { amountUsd: 80, orderId: "ORD-TEST", reason: "item_damaged" },
+      "within policy",
+    );
+    expect(() =>
+      finalizeShadowRun(ticket, policies(), "mock", "test", "within policy", runtime),
+    ).toThrow(/bypassed dry-run/);
+  });
+});
+
+describe("policy schema", () => {
+  it("rejects graduation overrides with unknown keys or wrong types", () => {
+    const raw = parseYaml(readFileSync("policies.yaml", "utf8")) as {
+      graduation: { overrides: Record<string, unknown> };
+    };
+    raw.graduation.overrides.issue_refund = {
+      ready: { minSampleSize: "four", unexpected: true },
+    };
+    expect(() => parsePolicyDocument(raw)).toThrow(/Invalid graduation.overrides/);
   });
 });

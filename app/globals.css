@@ -16,6 +16,7 @@
   --green: #8fce7a;
   --green-dim: rgba(143, 206, 122, 0.12);
   --blue: #7aa2d6;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -29,7 +30,7 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans), "IBM Plex Sans", sans-serif;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
 }
 
 button,
@@ -311,7 +312,8 @@ button {
   background: var(--amber-dim);
 }
 
-.badge.policy_violation {
+.badge.policy_violation,
+.badge.agent_error {
   color: var(--red);
   background: var(--red-dim);
 }

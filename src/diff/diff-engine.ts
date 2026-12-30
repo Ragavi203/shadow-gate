@@ -148,5 +148,5 @@ export function isAgreement(classification: DiffClassification): boolean {
 }
 
 export function isOverride(classification: DiffClassification): boolean {
-  return classification !== "exact_match";
+  return classification !== "exact_match" && classification !== "agent_error";
 }

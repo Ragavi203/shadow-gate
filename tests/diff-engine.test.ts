@@ -29,13 +29,13 @@ describe("diff engine", () => {
   it("classifies a parameter mismatch on refund amount", () => {
     const ticket = baseTicket();
     const agent = refundProposal({
-      params: { amountUsd: 120, orderId: "ORD-TEST", reason: "item_damaged" },
+      params: { amountUsd: 70, orderId: "ORD-TEST", reason: "item_damaged" },
     });
     const policy = evaluateWrite(ticket, agent, policies());
     const diff = classifyDiff(ticket, humanRefund(), agent, policy, policies());
     expect(diff.classification).toBe("parameter_mismatch");
     expect(diff.parameterDiffs.some((item) => item.field === "amountUsd")).toBe(true);
-    expect(diff.dollarDeltaUsd).toBe(40);
+    expect(diff.dollarDeltaUsd).toBe(10);
   });
 
   it("classifies a policy violation ahead of other mismatches", () => {
@@ -63,7 +63,7 @@ describe("diff engine", () => {
   it("exports mismatches as JSONL golden cases", () => {
     const ticket = baseTicket();
     const agent = refundProposal({
-      params: { amountUsd: 120, orderId: "ORD-TEST", reason: "item_damaged" },
+      params: { amountUsd: 70, orderId: "ORD-TEST", reason: "item_damaged" },
     });
     const policy = evaluateWrite(ticket, agent, policies());
     const diff = classifyDiff(ticket, humanRefund(), agent, policy, policies());

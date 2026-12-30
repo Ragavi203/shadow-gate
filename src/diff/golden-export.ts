@@ -16,7 +16,7 @@ export function buildGoldenCases(
   const cases: GoldenCase[] = [];
 
   for (const diff of diffs) {
-    if (!isOverride(diff.classification)) {
+    if (!isOverride(diff.classification) || diff.classification === "agent_error") {
       continue;
     }
     const ticket = ticketsById.get(diff.ticketId);
@@ -44,15 +44,20 @@ export function toJsonl(cases: GoldenCase[]): string {
   return cases.map((item) => JSON.stringify(item)).join("\n") + (cases.length ? "\n" : "");
 }
 
-export function exportGoldenCases(report: EvaluationReport): {
-  path: string;
+export function exportGoldenJsonl(report: EvaluationReport): {
   count: number;
   jsonl: string;
 } {
   const cases = buildGoldenCases(report.tickets, report.diffs, report.generatedAt);
-  const jsonl = toJsonl(cases);
-  const filePath = goldenExportPath();
+  return { count: cases.length, jsonl: toJsonl(cases) };
+}
+
+export function writeGoldenCases(
+  report: EvaluationReport,
+  filePath = goldenExportPath(),
+): { path: string; count: number; jsonl: string } {
+  const exported = exportGoldenJsonl(report);
   mkdirSync(path.dirname(filePath), { recursive: true });
-  writeFileSync(filePath, jsonl, "utf8");
-  return { path: filePath, count: cases.length, jsonl };
+  writeFileSync(filePath, exported.jsonl, "utf8");
+  return { path: filePath, ...exported };
 }

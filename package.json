@@ -2,14 +2,18 @@
   "name": "shadowgate",
   "version": "0.1.0",
   "private": true,
-  "description": "Shadow-mode deployment proxy and autonomy-readiness engine for enterprise AI agents",
+  "license": "MIT",
+  "description": "Offline shadow-mode evaluation harness and autonomy-readiness scorecard for enterprise AI agents",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sample": "tsx --tsconfig tsconfig.json scripts/sample.ts",
+    "regress": "tsx --tsconfig tsconfig.json scripts/regress.ts",
+    "export:golden": "tsx --tsconfig tsconfig.json scripts/export-golden.ts"
   },
   "dependencies": {
     "next": "15.5.31",
@@ -25,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
+    "tsx": "^4.23.18",
     "typescript": "^5",
     "vitest": "^3.2.7"
   }

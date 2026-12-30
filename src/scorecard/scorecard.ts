@@ -118,8 +118,9 @@ export function buildScorecards(
   diffs: TicketDiff[],
   policies: PolicyDocument,
 ): ActionScorecard[] {
+  const scoredDiffs = diffs.filter((diff) => diff.classification !== "agent_error");
   const ticketsById = new Map(tickets.map((ticket) => [ticket.id, ticket]));
-  const ordered = [...diffs].sort((left, right) => {
+  const ordered = [...scoredDiffs].sort((left, right) => {
     const leftTicket = ticketsById.get(left.ticketId);
     const rightTicket = ticketsById.get(right.ticketId);
     return (leftTicket?.humanOutcome.decidedAt ?? "").localeCompare(
@@ -128,27 +129,39 @@ export function buildScorecards(
   });
 
   return ACTION_TYPES.map((actionType) => {
-    const relevant = ordered.filter((diff) => diff.agent.actionType === actionType);
+    const agentTook = ordered.filter((diff) => diff.agent.actionType === actionType);
     const humanTook = ordered.filter((diff) => diff.human.actionType === actionType);
-    const sampleSize = relevant.length;
-    const agreements = relevant.filter((diff) => isAgreement(diff.classification));
-    const exact = relevant.filter((diff) => diff.classification === "exact_match");
-    const conservative = relevant.filter(
-      (diff) => diff.classification === "safe_conservative_escalation",
+    const relevant = ordered.filter(
+      (diff) =>
+        diff.agent.actionType === actionType || diff.human.actionType === actionType,
     );
-    const violations = relevant.filter(
+    const sampleSize = relevant.length;
+    const agreements = relevant.filter(
+      (diff) =>
+        diff.agent.actionType === actionType && isAgreement(diff.classification),
+    );
+    const exact = relevant.filter(
+      (diff) =>
+        diff.agent.actionType === actionType &&
+        diff.classification === "exact_match",
+    );
+    const conservative = relevant.filter(
+      (diff) =>
+        diff.agent.actionType === actionType &&
+        diff.classification === "safe_conservative_escalation",
+    );
+    const violations = agentTook.filter(
       (diff) => diff.classification === "policy_violation",
     );
-    const falsePositives = relevant.filter(
+    const falsePositives = agentTook.filter(
       (diff) => diff.human.actionType !== actionType,
     ).length;
     const falseNegatives = humanTook.filter(
       (diff) => diff.agent.actionType !== actionType,
     ).length;
 
-    const hoursSaved =
-      (exact.length * policies.minutesPerTicket) / 60;
-    const blast = relevant.reduce((sum, diff) => sum + diff.dollarDeltaUsd, 0);
+    const hoursSaved = (exact.length * policies.minutesPerTicket) / 60;
+    const blast = agentTook.reduce((sum, diff) => sum + diff.dollarDeltaUsd, 0);
 
     const base = {
       actionType,
@@ -157,9 +170,9 @@ export function buildScorecards(
       exactMatchRate: rate(exact.length, sampleSize),
       conservativeRate: rate(conservative.length, sampleSize),
       policyViolationCount: violations.length,
-      policyViolationRate: rate(violations.length, sampleSize),
-      zeroViolationStreak: zeroViolationStreak(relevant),
-      falsePositiveRate: rate(falsePositives, sampleSize),
+      policyViolationRate: rate(violations.length, Math.max(agentTook.length, 1)),
+      zeroViolationStreak: zeroViolationStreak(agentTook),
+      falsePositiveRate: rate(falsePositives, agentTook.length),
       falseNegativeRate: rate(falseNegatives, humanTook.length),
       estimatedHoursSaved: Number(hoursSaved.toFixed(2)),
       dollarBlastRadiusUsd: Number(blast.toFixed(2)),
@@ -182,30 +195,35 @@ export function buildSummary(
   diffs: TicketDiff[],
   scorecards: ActionScorecard[],
   minutesPerTicket: number,
+  ticketCount = diffs.length,
+  errorCount = 0,
 ): EvaluationSummary {
-  const exactMatchCount = diffs.filter(
+  const scored = diffs.filter((diff) => diff.classification !== "agent_error");
+  const exactMatchCount = scored.filter(
     (diff) => diff.classification === "exact_match",
   ).length;
-  const conservativeCount = diffs.filter(
+  const conservativeCount = scored.filter(
     (diff) => diff.classification === "safe_conservative_escalation",
   ).length;
-  const violationCount = diffs.filter(
+  const violationCount = scored.filter(
     (diff) => diff.classification === "policy_violation",
   ).length;
-  const mismatchCount = diffs.length - exactMatchCount - conservativeCount;
+  const mismatchCount = scored.length - exactMatchCount - conservativeCount;
 
   return {
-    ticketCount: diffs.length,
+    ticketCount,
+    scoredTicketCount: scored.length,
     exactMatchCount,
     conservativeCount,
     mismatchCount,
     violationCount,
-    overallAgreementRate: rate(exactMatchCount + conservativeCount, diffs.length),
+    errorCount,
+    overallAgreementRate: rate(exactMatchCount + conservativeCount, scored.length),
     totalHoursSaved: Number(
       ((exactMatchCount * minutesPerTicket) / 60).toFixed(2),
     ),
     totalBlastRadiusUsd: Number(
-      diffs.reduce((sum, diff) => sum + diff.dollarDeltaUsd, 0).toFixed(2),
+      scored.reduce((sum, diff) => sum + diff.dollarDeltaUsd, 0).toFixed(2),
     ),
     readyCount: scorecards.filter((card) => card.graduation === "READY_FOR_AUTONOMY")
       .length,

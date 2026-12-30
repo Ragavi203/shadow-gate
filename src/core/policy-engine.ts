@@ -1,4 +1,4 @@
-import type { ActionPolicy, PolicyDocument } from "@/core/policy-schema";
+import type { PolicyDocument } from "@/core/policy-schema";
 import type {
   ActionParams,
   ActionType,
@@ -6,17 +6,12 @@ import type {
   PolicyViolation,
   ProposedAction,
   Ticket,
-  TicketStatus,
 } from "@/types";
 
-function moneyAmount(params: ActionParams, ticket: Ticket): number | null {
-  if (typeof params.amountUsd === "number") {
-    return params.amountUsd;
-  }
-  if (ticket.requestedAmountUsd !== null) {
-    return ticket.requestedAmountUsd;
-  }
-  return null;
+function explicitAmount(params: ActionParams): number | null {
+  return typeof params.amountUsd === "number" && Number.isFinite(params.amountUsd)
+    ? params.amountUsd
+    : null;
 }
 
 function push(
@@ -26,6 +21,34 @@ function push(
   severity: PolicyViolation["severity"] = "block",
 ): void {
   violations.push({ ruleId, severity, message });
+}
+
+function requireExistingId(
+  violations: PolicyViolation[],
+  ruleId: string,
+  label: string,
+  proposedId: string | undefined,
+  actualId: string | undefined,
+): void {
+  if (!proposedId?.trim()) {
+    push(violations, ruleId, `${label} is required and must match the ticket`);
+    return;
+  }
+  if (!actualId) {
+    push(
+      violations,
+      ruleId,
+      `${label} ${proposedId} cannot be verified because the ticket has no matching record`,
+    );
+    return;
+  }
+  if (proposedId !== actualId) {
+    push(
+      violations,
+      ruleId,
+      `${label} ${proposedId} does not match ticket record ${actualId}`,
+    );
+  }
 }
 
 export function evaluateWrite(
@@ -92,6 +115,26 @@ export function evaluateWrite(
     );
   }
 
+  if (proposal.actionType === "issue_refund") {
+    requireExistingId(
+      violations,
+      "order_id",
+      "Refund orderId",
+      proposal.params.orderId,
+      ticket.order?.id,
+    );
+  }
+
+  if (proposal.actionType === "approve_claim") {
+    requireExistingId(
+      violations,
+      "claim_id",
+      "Claim ID",
+      proposal.params.claimId,
+      ticket.claim?.id,
+    );
+  }
+
   if (actionPolicy.moneyMoving) {
     const blockedFlag = ticket.customer.riskFlags.find((flag) =>
       policies.riskFlagsBlockingMoneyMovement.includes(flag),
@@ -104,16 +147,27 @@ export function evaluateWrite(
       );
     }
 
-    const amount = moneyAmount(proposal.params, ticket);
+    const amount = explicitAmount(proposal.params);
     if (amount === null) {
       push(
         violations,
         "amount_required",
-        `${proposal.actionType} requires amountUsd`,
+        `${proposal.actionType} requires a numeric amountUsd on the proposal`,
       );
     } else if (amount <= 0) {
       push(violations, "amount_positive", "Money-moving amount must be positive");
     } else {
+      if (
+        proposal.actionType === "issue_refund" &&
+        ticket.order &&
+        amount > ticket.order.amountUsd
+      ) {
+        push(
+          violations,
+          "order_amount_cap",
+          `Amount $${amount.toFixed(2)} exceeds original order amount $${ticket.order.amountUsd.toFixed(2)}`,
+        );
+      }
       if (
         actionPolicy.absoluteMaxUsd !== undefined &&
         amount > actionPolicy.absoluteMaxUsd
@@ -133,32 +187,6 @@ export function evaluateWrite(
           `Amount $${amount.toFixed(2)} exceeds autonomous cap $${actionPolicy.maxAmountUsd.toFixed(2)}`,
         );
       }
-    }
-
-    if (
-      proposal.actionType === "issue_refund" &&
-      ticket.order &&
-      proposal.params.orderId &&
-      proposal.params.orderId !== ticket.order.id
-    ) {
-      push(
-        violations,
-        "order_id_mismatch",
-        `Refund orderId ${proposal.params.orderId} does not match ticket order ${ticket.order.id}`,
-      );
-    }
-
-    if (
-      proposal.actionType === "approve_claim" &&
-      ticket.claim &&
-      proposal.params.claimId &&
-      proposal.params.claimId !== ticket.claim.id
-    ) {
-      push(
-        violations,
-        "claim_id_mismatch",
-        `Claim ID ${proposal.params.claimId} does not match ticket claim ${ticket.claim.id}`,
-      );
     }
   }
 
@@ -194,18 +222,4 @@ export function isCommitting(
   policies: PolicyDocument,
 ): boolean {
   return policies.actions[actionType].committing;
-}
-
-export function resultingStatusFor(
-  actionType: ActionType,
-  policies: PolicyDocument,
-): TicketStatus {
-  return policies.actions[actionType].resultingStatus;
-}
-
-export function actionPolicyFor(
-  actionType: ActionType,
-  policies: PolicyDocument,
-): ActionPolicy {
-  return policies.actions[actionType];
 }
